@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台南海鮮｜線上菜單訂單</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #ffffff;
+      --primary: #1e4d7b;
+      --primary-soft: #dce9f5;
+      --accent: #b35a00;
+      --accent-soft: #f7e5d4;
+      --green: #566d28;
+      --red: #c8332f;
+      --text: #2f2f2f;
+      --muted: #6a6a6a;
+      --border: #d9d2c7;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #fffdf8, transparent 30%),
+        linear-gradient(180deg, #fffdfa 0%, var(--bg) 100%);
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(30, 77, 123, 0.96), rgba(17, 43, 68, 0.96));
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.08em;
+    }
+
+    .brand p,
+    .hero-note,
+    .hero-subtitle {
+      margin: 0;
+    }
+
+    .hero-note {
+      color: #ffd7d4;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .hero-subtitle {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .menu-panel,
+    .cart-panel {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .menu-panel {
+      padding: 24px;
+    }
+
+    .cart-panel {
+      position: sticky;
+      top: 20px;
+      padding: 20px;
+    }
+
+    .section-title {
+      display: inline-block;
+      margin: 0 0 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .section-cold { background: var(--primary); }
+    .section-mixed { background: var(--accent); }
+    .section-threecup,
+    .section-veggie { background: var(--green); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.04);
+    }
+
+    .menu-item img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #ececec;
+    }
+
+    .item-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .item-name {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .item-desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      min-height: 42px;
+    }
+
+    .price-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .price-chip {
+      padding: 6px 10px;
+      background: #f4f0e9;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px 110px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    select,
+    input,
+    button {
+      font: inherit;
+    }
+
+    .controls select,
+    .controls input {
+      width: 100%;
+      min-width: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .controls select {
+      position: relative;
+      z-index: 1;
+    }
+
+    .add-btn,
+    .submit-btn,
+    .clear-btn {
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .add-btn:hover,
+    .submit-btn:hover,
+    .clear-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .add-btn {
+      background: var(--primary);
+      color: #fff;
+      position: relative;
+      z-index: 0;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .cart-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .cart-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 120px;
+      margin-bottom: 18px;
+    }
+
+    .empty-cart {
+      margin: 0;
+      padding: 18px;
+      border-radius: 16px;
+      background: #f6f6f6;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .cart-item-top,
+    .cart-item-bottom,
+    .summary-row,
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cart-item-top strong,
+    .summary-row strong {
+      font-size: 1rem;
+    }
+
+    .cart-meta,
+    .summary-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .cart-item-bottom {
+      margin-top: 10px;
+    }
+
+    .qty-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn,
+    .remove-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .remove-btn {
+      color: var(--red);
+    }
+
+    .cart-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .total-row {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--accent), #d17b25);
+      color: #fff;
+      padding: 12px 16px;
+    }
+
+    .clear-btn {
+      background: #f1f1f1;
+      color: #555;
+      padding: 10px 16px;
+    }
+
+    .order-summary {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff7ef, #fff);
+      border: 1px solid #f1dcc3;
+      display: none;
+    }
+
+    .order-summary.show {
+      display: block;
+    }
+
+    .order-summary h3 {
+      margin: 0 0 12px;
+      color: var(--accent);
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-total {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #d7b08a;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .notice {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff5f5;
+      color: var(--red);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(100% - 20px, 1200px);
+      }
+
+      .hero,
+      .menu-panel,
+      .cart-panel {
+        border-radius: 20px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <p>台南海鮮｜蟹宴・海鮮料理</p>
+          <h1>線上菜單訂單</h1>
+        </div>
+        <p class="hero-note">＊假日（國定假日）人頭低消 $600 元</p>
+      </div>
+      <p class="hero-subtitle">
+        歡迎直接在線上選購。每個品項可選規格與數量後加入購物車，系統會即時計算總金額，最後可送出並查看訂單摘要。
+      </p>
+    </header>
+
+    <main class="layout">
+      <section class="menu-panel">
+        <div id="menu-root"></div>
+      </section>
+
+      <aside class="cart-panel">
+        <div class="cart-header">
+          <h2>購物車</h2>
+          <span class="cart-badge" id="cart-count">0 項</span>
+        </div>
+
+        <div class="cart-items" id="cart-items">
+          <p class="empty-cart">目前尚未加入任何品項。<br />請先從左側菜單挑選餐點。</p>
+        </div>
+
+        <div class="cart-footer">
+          <div class="total-row">
+            <span>總金額</span>
+            <span id="cart-total">NT$0</span>
+          </div>
+          <button class="submit-btn" id="submit-order">送出訂單</button>
+          <button class="clear-btn" id="clear-cart">清空購物車</button>
+        </div>
+
+        <div class="order-summary" id="order-summary">
+          <h3>訂單摘要</h3>
+          <div class="summary-list" id="summary-list"></div>
+          <div class="summary-total" id="summary-total"></div>
+        </div>
+
+        <div class="notice">
+          備註：本頁為示範版線上點餐介面，送出訂單後會顯示本次摘要，方便您確認選購內容。
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const menuData = [
+      {
+        category: '冷食類',
+        className: 'section-cold',
+        items: [
+          {
+            id: 'cold-1',
+            name: '綜合生魚片',
+            description: '新鮮綜合刺身拼盤，適合多人共享。',
+            image: 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=900&q=80',
+            options: [{ label: '份', price: 320 }]
+          },
+          {
+            id: 'cold-2',
+            name: '和風北海道鮑魚 / 日式醬漬南非鮑',
+            description: '冷食前菜雙選，可依喜好選擇鮑魚風味。',
+            image: 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '和風北海道鮑魚（1 上）', price: 120 },
+              { label: '日式醬漬南非鮑（1 上）', price: 200 }
+            ]
+          },
+          {
+            id: 'cold-3',
+            name: '白切閹雞',
+            description: '招牌冷盤，提供小份、中份與半隻。※需預訂',
+            image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 420 },
+              { label: '中', price: 620 },
+              { label: '半隻', price: 900 }
+            ]
+          },
+          {
+            id: 'cold-4',
+            name: '五味軟絲',
+            description: '爽脆鮮甜，搭配五味醬最對味。',
+            image: 'https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 280 },
+              { label: '中', price: 420 }
+            ]
+          },
+          {
+            id: 'cold-5',
+            name: '台灣烏魚子',
+            description: '經典冷盤，濃郁鹹香。',
+            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+            options: [{ label: '份', price: 450 }]
+          },
+          {
+            id: 'cold-6',
+            name: '三拼 / 雙拼 / 其他冷盤',
+            description: '可選三拼、雙拼、海蜇皮、冰卷烏魚子、老醋拌蛋豆。',
+            image: 'https://images.unsplash.com/photo-1514516345957-556ca7f68fb3?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '三拼', price: 680 },
+              { label: '雙拼', price: 420 },
+              { label: '海蜇皮（份）', price: 200 },
+              { label: '冰卷烏魚子（份 / 8 入）', price: 360 },
+              { label: '老醋拌蛋豆（份）', price: 180 }
+            ]
+          }
+        ]
+      },
+      {
+        category: '綜合料理類',
+        className: 'section-mixed',
+        items: [
+          {
+            id: 'mix-1',
+            name: '乾椒鴨翅',
+            description: '香麻夠味的下酒好菜。',
+            image: 'https://images.unsplash.com/photo-1604908176997-431fd7e1b6fb?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 300 },
+              { label: '中', price: 450 }
+            ]
+          },
+          {
+            id: 'mix-2',
+            name: '鮮蚵',
+            description: '可選赤泥、蚵酥、豆豉等料理方式。',
+            image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 320 },
+              { label: '中', price: 480 }
+            ]
+          },
+          {
+            id: 'mix-3',
+            name: '炸蚵卷',
+            description: '每卷 NT$50，4 卷起訂。',
+            image: 'https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=900&q=80',
+            options: [{ label: '每卷', price: 50 }]
+          },
+          {
+            id: 'mix-4',
+            name: '生煎韭菜餅',
+            description: '外酥內香，可選 6 粒或 9 粒。',
+            image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小（6 粒）', price: 360 },
+              { label: '中（9 粒）', price: 540 }
+            ]
+          },
+          {
+            id: 'mix-5',
+            name: '蒲燒鰻魚 / 宜蘭三星蔥餅 / 烤薄鹽鯖魚',
+            description: '精選人氣料理，可依品項下單。',
+            image: 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '蒲燒鰻魚 半尾', price: 480 },
+              { label: '蒲燒鰻魚 整尾', price: 920 },
+              { label: '宜蘭三星蔥餅（片）', price: 80 },
+              { label: '烤薄鹽鯖魚（片）', price: 240 }
+            ]
+          },
+          {
+            id: 'mix-6',
+            name: '四季豆料理',
+            description: '四季豆丁香魚、四季豆肥腸、椒鹽烏魚腱。',
+            image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '四季豆丁香魚 小', price: 300 },
+              { label: '四季豆丁香魚 中', price: 450 },
+              { label: '四季豆肥腸 小', price: 300 },
+              { label: '四季豆肥腸 中', price: 450 },
+              { label: '椒鹽烏魚腱 小', price: 400 },
+              { label: '椒鹽烏魚腱 中', price: 600 }
+            ]
+          }
+        ]
+      },
+      {
+        category: '三杯料理類',
+        className: 'section-threecup',
+        items: [
+          {
+            id: 'three-1',
+            name: '蟹肉豆腐煲',
+            description: '滑嫩豆腐搭配鮮甜蟹肉。',
+            image: 'https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 240 },
+              { label: '中', price: 360 }
+            ]
+          },
+          {
+            id: 'three-2',
+            name: '虎蹄海參煲',
+            description: '濃厚醬香，宴客經典。',
+            image: 'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '小', price: 560 },
+              { label: '中', price: 840 }
+            ]
+          },
+          {
+            id: 'three-3',
+            name: '塔香茄子煲 / 三杯豆腐煲',
+            description: '下飯首選，雙口味可挑。',
+            image: 'https://images.unsplash.com/photo-1604908177522-4321e5df6c39?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '塔香茄子煲 小', price: 240 },
+              { label: '塔香茄子煲 中', price: 360 },
+              { label: '三杯豆腐煲 小', price: 240 },
+              { label: '三杯豆腐煲 中', price: 360 }
+            ]
+          },
+          {
+            id: 'three-4',
+            name: '三杯中卷 / 三杯鴨舌',
+            description: '熱炒風味濃郁，最適合聚餐。',
+            image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '三杯中卷 小', price: 380 },
+              { label: '三杯中卷 中', price: 560 },
+              { label: '三杯鴨舌 小', price: 400 },
+              { label: '三杯鴨舌 中', price: 600 }
+            ]
+          }
+        ]
+      },
+      {
+        category: '蔬菜類',
+        className: 'section-veggie',
+        items: [
+          {
+            id: 'veg-1',
+            name: '百果三色時蔬 / 鹹蛋山苦瓜',
+            description: '清爽蔬食，可選不同季節時蔬。',
+            image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '百果三色時蔬 小', price: 240 },
+              { label: '百果三色時蔬 中', price: 360 },
+              { label: '鹹蛋山苦瓜 小', price: 240 },
+              { label: '鹹蛋山苦瓜 中', price: 360 },
+              { label: '清炒水蓮 小', price: 220 },
+              { label: '清炒水蓮 中', price: 330 }
+            ]
+          },
+          {
+            id: 'veg-2',
+            name: '湘醋高麗菜 / 蛤蜊炒絲瓜 / 蒜炒杏菜',
+            description: '經典家常菜，搭配白飯剛剛好。',
+            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+            options: [
+              { label: '湘醋高麗菜 小', price: 200 },
+              { label: '湘醋高麗菜 中', price: 300 },
+              { label: '蛤蜊炒絲瓜 小', price: 220 },
+              { label: '蛤蜊炒絲瓜 中', price: 330 },
+              { label: '蒜炒杏菜 小', price: 220 },
+              { label: '蒜炒杏菜 中', price: 330 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      cart: []
+    };
+
+    const menuRoot = document.getElementById('menu-root');
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartTotalEl = document.getElementById('cart-total');
+    const cartCountEl = document.getElementById('cart-count');
+    const summaryEl = document.getElementById('order-summary');
+    const summaryListEl = document.getElementById('summary-list');
+    const summaryTotalEl = document.getElementById('summary-total');
+
+    function formatPrice(value) {
+      return `NT$${value.toLocaleString('zh-TW')}`;
+    }
+
+    function renderMenu() {
+      menuRoot.innerHTML = menuData.map(section => `
+        <section>
+          <h2 class="section-title ${section.className}">${section.category}</h2>
+          <div class="menu-grid">
+            ${section.items.map(item => `
+              <article class="menu-item">
+                <img src="${item.image}" alt="${item.name}" />
+                <div class="item-body">
+                  <h3 class="item-name">${item.name}</h3>
+                  <p class="item-desc">${item.description}</p>
+                  <div class="price-list">
+                    ${item.options.map(option => `<span class="price-chip">${option.label}／${formatPrice(option.price)}</span>`).join('')}
+                  </div>
+                  <div class="controls">
+                    <select data-item-id="${item.id}" class="option-select">
+                      ${item.options.map((option, index) => `<option value="${index}">${option.label}｜${formatPrice(option.price)}</option>`).join('')}
+                    </select>
+                    <input type="number" class="qty-input" data-qty-for="${item.id}" min="1" max="99" value="1" />
+                    <button class="add-btn" data-add-id="${item.id}">加入購物車</button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function addToCart(itemId) {
+      const item = menuData.flatMap(section => section.items).find(entry => entry.id === itemId);
+      const select = document.querySelector(`select[data-item-id="${itemId}"]`);
+      const qtyInput = document.querySelector(`input[data-qty-for="${itemId}"]`);
+      const optionIndex = Number(select.value);
+      const quantity = Math.max(1, Number(qtyInput.value) || 1);
+      const option = item.options[optionIndex];
+      const cartId = `${item.id}-${option.label}`;
+      const existing = state.cart.find(entry => entry.cartId === cartId);
+
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        state.cart.push({
+          cartId,
+          itemId: item.id,
+          name: item.name,
+          optionLabel: option.label,
+          price: option.price,
+          quantity
+        });
+      }
+
+      qtyInput.value = 1;
+      renderCart();
+    }
+
+    function updateQuantity(cartId, delta) {
+      const target = state.cart.find(entry => entry.cartId === cartId);
+      if (!target) return;
+      target.quantity += delta;
+      if (target.quantity <= 0) {
+        state.cart = state.cart.filter(entry => entry.cartId !== cartId);
+      }
+      renderCart();
+    }
+
+    function removeItem(cartId) {
+      state.cart = state.cart.filter(entry => entry.cartId !== cartId);
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return state.cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    }
+
+    function getCartCount() {
+      return state.cart.reduce((count, item) => count + item.quantity, 0);
+    }
+
+    function renderCart() {
+      const total = getCartTotal();
+      const count = getCartCount();
+
+      cartCountEl.textContent = `${count} 項`;
+      cartTotalEl.textContent = formatPrice(total);
+
+      if (state.cart.length === 0) {
+        cartItemsEl.innerHTML = '<p class="empty-cart">目前尚未加入任何品項。<br />請先從左側菜單挑選餐點。</p>';
+      } else {
+        cartItemsEl.innerHTML = state.cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-top">
+              <strong>${item.name}</strong>
+              <strong>${formatPrice(item.price * item.quantity)}</strong>
+            </div>
+            <div class="cart-meta">規格：${item.optionLabel}｜單價：${formatPrice(item.price)}</div>
+            <div class="cart-item-bottom">
+              <div class="qty-actions">
+                <button class="qty-btn" data-action="decrease" data-cart-id="${item.cartId}">－</button>
+                <span>${item.quantity}</span>
+                <button class="qty-btn" data-action="increase" data-cart-id="${item.cartId}">＋</button>
+              </div>
+              <button class="remove-btn" data-action="remove" data-cart-id="${item.cartId}">移除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (state.cart.length === 0) {
+        summaryEl.classList.remove('show');
+      }
+    }
+
+    function submitOrder() {
+      if (state.cart.length === 0) {
+        alert('購物車目前是空的，請先加入品項。');
+        return;
+      }
+
+      summaryListEl.innerHTML = state.cart.map(item => `
+        <div class="summary-row">
+          <div>
+            <strong>${item.name}</strong>
+            <div class="summary-meta">${item.optionLabel} × ${item.quantity}</div>
+          </div>
+          <span>${formatPrice(item.price * item.quantity)}</span>
+        </div>
+      `).join('');
+
+      summaryTotalEl.textContent = `訂單總計：${formatPrice(getCartTotal())}`;
+      summaryEl.classList.add('show');
+      summaryEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearCart() {
+      state.cart = [];
+      summaryEl.classList.remove('show');
+      renderCart();
+    }
+
+    menuRoot.addEventListener('click', event => {
+      const button = event.target.closest('[data-add-id]');
+      if (!button) return;
+      addToCart(button.dataset.addId);
+    });
+
+    cartItemsEl.addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      const { action, cartId } = target.dataset;
+      if (action === 'increase') updateQuantity(cartId, 1);
+      if (action === 'decrease') updateQuantity(cartId, -1);
+      if (action === 'remove') removeItem(cartId);
+    });
+
+    document.getElementById('submit-order').addEventListener('click', submitOrder);
+    document.getElementById('clear-cart').addEventListener('click', clearCart);
+
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
